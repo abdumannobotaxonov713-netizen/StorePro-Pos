@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SavdoPro POS — Aqlli Kassa, Ombor va Nasiya Daftari (MVP v13.0)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #1e3a8a;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --accent: #059669;
+      --accent-light: #ecfdf5;
+      --warning: #d97706;
+      --warning-light: #fffbeb;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+      --font-base: 15px;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-2: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-light: rgba(59, 130, 246, 0.16);
+      --accent: #10b981;
+      --accent-light: rgba(16, 185, 129, 0.16);
+      --warning: #f59e0b;
+      --warning-light: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-light: rgba(239, 68, 68, 0.16);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    html {
+      font-size: var(--font-base);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* Buttons & Inputs */
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 16px;
+    }
+    .btn-accent:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+    }
+    .btn-outline:hover {
+      background: var(--surface-2);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      padding: 8px 13px;
+    }
+
+    .btn-warning {
+      background: var(--warning);
+      color: #fff;
+      padding: 8px 13px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-primary { background: var(--primary-light); color: var(--primary); }
+    .badge-accent { background: var(--accent-light); color: var(--accent); }
+    .badge-warning { background: var(--warning-light); color: var(--warning); }
+    .badge-danger { background: var(--danger-light); color: var(--danger); }
+
+    /* Top Utility Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #1e3a8a, #059669);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(30, 58, 138, 0.25);
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.84rem;
+    }
+
+    /* Auth Screen */
+    .auth-wrapper {
+      max-width: 480px;
+      margin: 24px auto;
+      padding: 0 14px;
+    }
+    .auth-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 5px;
+      border-radius: 12px;
+      margin: 16px 0;
+    }
+    .auth-tab {
+      padding: 9px;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .auth-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .demo-box {
+      background: var(--primary-light);
+      border: 1px dashed var(--primary);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* App Navigation */
+    .nav-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-bar::-webkit-scrollbar { display: none; }
+
+    .nav-item {
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .nav-item.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    /* POS Layout */
+    .pos-layout {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .pos-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .search-scan-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cat-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .cat-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+    .cat-pill.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      max-height: 62vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .product-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      transition: transform 0.12s, border-color 0.15s;
+      position: relative;
+    }
+    .product-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+    .product-card.out {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+    .prod-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      line-height: 1.25;
+    }
+    .prod-price {
+      font-weight: 800;
+      color: var(--accent);
+      font-size: 0.98rem;
+    }
+    .prod-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* Cart */
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .cart-items {
+      max-height: 36vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      border-radius: 10px;
+    }
+    .qty-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .pay-methods {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin: 10px 0;
+    }
+    .pay-btn {
+      padding: 9px 8px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      font-size: 0.84rem;
+    }
+    .pay-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .summary-box {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .summary-total {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* Tables & Lists */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--text-muted);
+      font-weight: 700;
+      background: var(--surface-2);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+      backdrop-filter: blur(3px);
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      max-width: 460px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    /* Scanner Viewfinder */
+    .scanner-box {
+      position: relative;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .scanner-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .scan-laser {
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      height: 2px;
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+      animation: laserMove 2s infinite alternate ease-in-out;
+    }
+    @keyframes laserMove {
+      from { top: 25%; }
+      to { top: 75%; }
+    }
+
+    /* Receipt Paper */
+    .receipt-paper {
+      background: #fff;
+      color: #111827;
+      border: 1px dashed #9ca3af;
+      border-radius: 10px;
+      padding: 16px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.84rem;
+    }
+    .receipt-paper hr {
+      border: none;
+      border-top: 1px dashed #9ca3af;
+      margin: 8px 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(15px);
+      pointer-events: none;
+      transition: all 0.25s;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">SP</div>
+      <div>
+        <div class="brand-title">SavdoPro POS <span class="badge badge-accent">MVP v13.0</span></div>
+        <div class="brand-sub" id="storeSubtitle">Aqlli kassa, ombor va nasiya nazorati</div>
+      </div>
+    </div>
+
+    <div class="controls-group">
+      <select id="langSelect" style="width:auto; padding:6px 10px; font-size:0.84rem;" onchange="changeLang(this.value)">
+        <option value="uz">🇺🇿 O‘zbek</option>
+        <option value="ru">🇷🇺 Русский</option>
+        <option value="en">🇬🇧 English</option>
+        <option value="kk">🇰🇿 Қазақша</option>
+        <option value="ky">🇰🇬 Кыргызча</option>
+      </select>
+      <button class="icon-btn" onclick="changeFont(-1)" title="Shriftni kichraytirish">-A</button>
+      <button class="icon-btn" onclick="changeFont(1)" title="Shriftni kattalashtirish">A+</button>
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Tungi/Kunduzgi rejim">🌙</button>
+      <button class="btn-outline hidden" id="logoutBtn" onclick="logout()">Chiqish</button>
+    </div>
+  </header>
+
+  <!-- AUTH / ONBOARDING SCREEN -->
+  <section id="authScreen" class="auth-wrapper">
+    <div class="auth-card">
+      <div style="text-align:center; margin-bottom:10px;">
+        <h2 style="font-size:1.3rem;" data-i18n="welcomeTitle">SavdoPro POS ga xush kelibsiz</h2>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;" data-i18n="welcomeSub">
+          Qimmat uskunalarsiz smartfon va kompyuterda ishlovchi kassa tizimi
+        </p>
+      </div>
+
+      <!-- 1-Click Demo Access -->
+      <div class="demo-box">
+        <div style="font-size:0.82rem; font-weight:700; color:var(--primary);" data-i18n="demoTitle">
+          ⚡ 1-klik Demo kirish (Taqdimot va sinov uchun):
+        </div>
+        <div class="demo-grid">
+          <button class="btn-primary" onclick="loginDemo('owner')">👔 Do‘kon egasi</button>
+          <button class="btn-accent" onclick="loginDemo('seller')">🛒 Sotuvchi (Kassa)</button>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabRegister" onclick="switchAuthTab('register')">Yangi do‘kon (30 kun bepul)</button>
+        <button class="auth-tab" id="tabLogin" onclick="switchAuthTab('login')">Login / Parol bilan kirish</button>
+      </div>
+
+      <!-- Register New Store -->
+      <form id="registerForm" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label>Do‘kon nomi</label>
+          <input type="text" id="regStoreName" placeholder="Masalan: Baraka Market" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Do‘kon egasi (Ism)</label>
+            <input type="text" id="regOwnerName" placeholder="Alisher Karimov" required />
+          </div>
+          <div class="form-group">
+            <label>Telefon / Telegram</label>
+            <input type="tel" id="regPhone" placeholder="+998 90 123 45 67" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Davlat va valyuta</label>
+            <select id="regCurrency">
+              <option value="UZS">🇺🇿 O‘zbekiston (so‘m)</option>
+              <option value="KZT">🇰🇿 Qozog‘iston (₸)</option>
+              <option value="KGS">🇰🇬 Qirg‘iziston (сом)</option>
+              <option value="TJS">🇹🇯 Tojikiston (SM)</option>
+              <option value="RUB">🇷🇺 Rossiya (₽)</option>
+              <option value="USD">🌍 Global ($)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Hudud / Shahar</label>
+            <input type="text" id="regRegion" placeholder="Farg‘ona / Oltiariq" value="Farg‘ona" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>6 xonali tasdiqlash kodi (Test kod: <b>749201</b>)</label>
+          <input type="text" id="regVerifyCode" maxlength="6" value="749201" required />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; padding:12px;">
+          🚀 30 kunlik bepul sinovni boshlash
+        </button>
+      </form>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="hidden" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Login</label>
+          <input type="text" id="loginUser" placeholder="owner yoki sotuvchi logini" required />
+        </div>
+        <div class="form-group">
+          <label>Parol</label>
+          <input type="password" id="loginPass" placeholder="••••••" required />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; padding:12px;">Tizimga kirish</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- MAIN APP SCREEN -->
+  <section id="appScreen" class="hidden">
+    <!-- Role & Trial Banner -->
+    <div style="background:var(--primary-light); border-bottom:1px solid var(--border); padding:7px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.82rem;">
+      <div>
+        <span class="badge badge-primary" id="roleBadge">Do‘kon egasi</span>
+        <strong id="activeUserLabel" style="margin-left:6px;">Alisher Karimov</strong>
+        <span style="color:var(--text-muted); margin-left:6px;" id="activeRegionLabel">• Farg‘ona</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="badge badge-accent" id="trialBadge">🎁 Sinov muddati: 29 kun qoldi</span>
+        <button class="btn-outline" style="padding:4px 9px; font-size:0.76rem;" onclick="switchSection('subscription')">Obuna</button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-bar" id="mainNav">
+      <button class="nav-item active" data-sec="pos" onclick="switchSection('pos')">🛒 Kassa (Savdo)</button>
+      <button class="nav-item" data-sec="inventory" onclick="switchSection('inventory')">📦 Ombor</button>
+      <button class="nav-item" data-sec="nasiya" onclick="switchSection('nasiya')">📒 Nasiya daftari</button>
+      <button class="nav-item owner-only" data-sec="reports" onclick="switchSection('reports')">📊 Z-Hisobot va Tahlil</button>
+      <button class="nav-item owner-only" data-sec="staff" onclick="switchSection('staff')">👥 Sotuvchilar</button>
+      <button class="nav-item owner-only" data-sec="subscription" onclick="switchSection('subscription')">💳 Tarif va Obuna</button>
+    </nav>
+
+    <main class="container">
+      <!-- 1. POS / KASSA SECTION -->
+      <div id="sec-pos" class="pos-layout">
+        <!-- Left: Product Catalog -->
+        <div class="card">
+          <div class="search-scan-row">
+            <input type="text" id="posSearch" placeholder="Tovar nomi yoki shtrix-kodni yozing..." oninput="renderCatalog()" />
+            <button class="btn-primary" onclick="openScanner()">📷 Skaner</button>
+          </div>
+
+          <div class="cat-pills" id="categoryPills"></div>
+
+          <div class="product-grid" id="productGrid"></div>
+        </div>
+
+        <!-- Right: Current Cart & Checkout -->
+        <div class="card">
+          <div class="cart-header">
+            <h3 style="font-size:1.05rem;">🧾 Joriy savat (<span id="cartCount">0</span>)</h3>
+            <button class="btn-outline" style="padding:5px 10px; font-size:0.78rem;" onclick="clearCart()">Tozalash</button>
+          </div>
+
+          <div class="cart-items" id="cartItems">
+            <div style="text-align:center; color:var(--text-muted); padding:28px 10px; font-size:0.88rem;">
+              Savat bo‘sh. Chap tomondan tovar tanlang yoki shtrix-kod skanerlang.
+            </div>
+          </div>
+
+          <!-- Payment Method -->
+          <label>To‘lov turini tanlang:</label>
+          <div class="pay-methods">
+            <button class="pay-btn active" data-pay="Naqd" onclick="selectPayMethod('Naqd')">💵 Naqd pul</button>
+            <button class="pay-btn" data-pay="Karta" onclick="selectPayMethod('Karta')">💳 Uzcard / Humo</button>
+            <button class="pay-btn" data-pay="QR/NFC" onclick="selectPayMethod('QR/NFC')">📱 Click / Payme QR</button>
+            <button class="pay-btn" data-pay="Nasiya" onclick="selectPayMethod('Nasiya')">📒 Nasiya (Qarzga)</button>
+          </div>
+
+          <!-- Cash Change Calculator -->
+          <div id="cashCalcBox" class="form-group" style="background:var(--surface-2); padding:10px; border-radius:10px; border:1px solid var(--border);">
+            <div class="form-row">
+              <div>
+                <label>Xaridor bergan summa:</label>
+                <input type="number" id="cashGiven" placeholder="0" oninput="updateCartTotals()" />
+              </div>
+              <div>
+                <label>Qaytim:</label>
+                <div id="cashChange" style="font-weight:800; font-size:1.05rem; padding-top:8px; color:var(--accent);">0 so‘m</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nasiya Customer Fields -->
+          <div id="nasiyaFormBox" class="hidden" style="background:var(--warning-light); padding:10px; border-radius:10px; border:1px solid var(--warning); margin-bottom:10px;">
+            <div class="form-group">
+              <label>Qarzdor mijoz ismi *</label>
+              <input type="text" id="nasiyaCustName" placeholder="Masalan: Jamshid Xolmatov" />
+            </div>
+            <div class="form-row">
+              <div>
+                <label>Telefon raqami *</label>
+                <input type="tel" id="nasiyaCustPhone" placeholder="+998 91 234 56 78" />
+              </div>
+              <div>
+                <label>To‘lov muddati</label>
+                <input type="date" id="nasiyaDueDate" />
+              </div>
+            </div>
+          </div>
+
+          <div class="summary-box">
+            <div class="summary-row">
+              <span style="color:var(--text-muted);">Jami to‘lov:</span>
+              <span class="summary-total" id="cartTotalText">0 so‘m</span>
+            </div>
+          </div>
+
+          <button class="btn-accent" style="width:100%; padding:13px; font-size:1rem;" onclick="completeSale()">
+            ✅ Savdoni yakunlash va Chek chiqarish
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. INVENTORY / OMBOR SECTION -->
+      <div id="sec-inventory" class="hidden">
+        <div class="stats-grid" id="inventoryStats"></div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h3>📦 Ombor va Mahsulotlar ro‘yxati</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" id="invSearch" placeholder="Ombor bo‘yicha qidirish..." style="width:220px;" oninput="renderInventory()" />
+              <button class="btn-primary owner-only" onclick="openProductModal()">+ Yangi tovar qo‘shish</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mahsulot</th>
+                  <th>Shtrix-kod / MXIK</th>
+                  <th>Kategoriya</th>
+                  <th class="owner-only">Kelish narxi</th>
+                  <th>Sotish narxi</th>
+                  <th>Qoldiq</th>
+                  <th>Yaroqlilik</th>
+                  <th class="owner-only">Amallar</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. NASIYA DAFTARI SECTION -->
+      <div id="sec-nasiya" class="hidden">
+        <div class="stats-grid" id="nasiyaStats"></div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h3>📒 Elektron Nasiya daftari (Qarzdorlar)</h3>
+            <input type="text" id="nasiyaSearch" placeholder="Mijoz ismi yoki telefoni..." style="width:230px;" oninput="renderNasiya()" />
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mijoz</th>
+                  <th>Telefon</th>
+                  <th>Olingan tovarlar</th>
+                  <th>Muddat</th>
+                  <th>Qarz qoldig‘i</th>
+                  <th>Amallar</th>
+                </tr>
+              </thead>
+              <tbody id="nasiyaTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Z-HISOBOT & REPORTS SECTION -->
+      <div id="sec-reports" class="hidden">
+        <div class="stats-grid" id="reportStats"></div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <h3>🧾 So‘nggi savdolar va Cheklar tarixi</h3>
+            <button class="btn-warning" onclick="closeZReport()">🔒 Smenani yopish (Z-Hisobot)</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Chek №</th>
+                  <th>Vaqt</th>
+                  <th>Sotuvchi</th>
+                  <th>To‘lov turi</th>
+                  <th>Tovarlar soni</th>
+                  <th>Summa</th>
+                  <th>Chek</th>
+                </tr>
+              </thead>
+              <tbody id="salesHistoryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. STAFF / SOTUVCHILAR SECTION -->
+      <div id="sec-staff" class="hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <div>
+              <h3>👥 Sotuvchilar va Xodimlar nazorati</h3>
+              <p style="font-size:0.82rem; color:var(--text-muted);">Sotuvchilar faqat Kassa, Ombor qoldig‘i va Nasiya kiritish huquqiga ega bo‘ladi.</p>
+            </div>
+            <button class="btn-primary" onclick="openStaffModal()">+ Yangi sotuvchi qo‘shish</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>F.I.SH</th>
+                  <th>Login</th>
+                  <th>Parol</th>
+                  <th>Holati</th>
+                  <th>Amallar</th>
+                </tr>
+              </thead>
+              <tbody id="staffTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. SUBSCRIPTION / OBUNA SECTION -->
+      <div id="sec-subscription" class="hidden">
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div>
+              <h3>💳 Obuna va Sinov muddati holati</h3>
+              <p style="color:var(--text-muted); font-size:0.88rem; margin-top:4px;" id="subStatusDesc">
+                Sizning do‘koningiz hozir 30 kunlik bepul sinov davrida ishlamoqda.
+              </p>
+            </div>
+            <button class="btn-danger" onclick="simulateTrialExpire()">
+              ⏳ Sinov muddati tugashini sinash (30 kun tugadi)
+            </button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="card" style="border:2px solid var(--border);">
+            <span class="badge badge-primary">Start</span>
+            <h3 style="margin:8px 0;">79 000 so‘m / oy</h3>
+            <ul style="padding-left:18px; color:var(--text-muted); font-size:0.86rem; line-height:1.7; margin-bottom:14px;">
+              <li>1 ta kassa va 1 ta sotuvchi</li>
+              <li>Cheksiz tovarlar va shtrix-kod skaner</li>
+              <li>Elektron Nasiya daftari</li>
+              <li>Telegram kunlik hisobot</li>
+            </ul>
+            <button class="btn-outline" style="width:100%;" onclick="activatePlan('Start (79 000 so‘m)')">Click / Payme orqali ulash</button>
+          </div>
+
+          <div class="card" style="border:2px solid var(--primary);">
+            <span class="badge badge-accent">Tavsiya etiladi • Biznes</span>
+            <h3 style="margin:8px 0;">149 000 so‘m / oy</h3>
+            <ul style="padding-left:18px; color:var(--text-muted); font-size:0.86rem; line-height:1.7; margin-bottom:14px;">
+              <li>5 tagacha sotuvchi va kassa</li>
+              <li>MXIK va Asl Belgisi markirovka</li>
+              <li>Sof foyda va Z-hisobot tahlili</li>
+              <li>24/7 texnik yordam</li>
+            </ul>
+            <button class="btn-primary" style="width:100%;" onclick="activatePlan('Biznes (149 000 so‘m)')">Click / Payme orqali ulash</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- MODAL: BARCODE SCANNER -->
+  <div class="modal-backdrop" id="scannerModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📷 Shtrix-kod / QR Skaner</h3>
+        <button class="icon-btn" onclick="closeScanner()">✕</button>
+      </div>
+      <div class="scanner-box">
+        <video id="scannerVideo" autoplay playsinline muted></video>
+        <div class="scan-laser"></div>
+      </div>
+      <p id="scannerHint" style="font-size:0.82rem; color:var(--text-muted); margin-bottom:10px; text-align:center;">
+        Kamerani tovar shtrix-kodiga tuting yoki quyidagi tezkor test skanerlardan birini bosing:
+      </p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="btn-outline" onclick="simulateScan('478001234001')">🥛 Sut 1L (478001234001)</button>
+        <button class="btn-outline" onclick="simulateScan('478001234002')">🍞 Non (478001234002)</button>
+        <button class="btn-outline" onclick="simulateScan('478001234004')">🧴 Shampun (478001234004)</button>
+        <button class="btn-outline" onclick="simulateScan('478001234006')">🔋 Batareyka (478001234006)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: WEIGHT / KG INPUT -->
+  <div class="modal-backdrop" id="weightModal">
+    <div class="modal" style="max-width:380px;">
+      <div class="modal-header">
+        <h3 id="weightProdTitle">⚖️ Vazn kiriting (kg)</h3>
+        <button class="icon-btn" onclick="closeModal('weightModal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Necha kilogramm? (Masalan: 0.5 yoki 1.25)</label>
+        <input type="number" step="0.05" min="0.05" id="weightInput" value="1" />
+      </div>
+      <div style="display:flex; gap:6px; margin-bottom:12px;">
+        <button class="btn-outline" style="flex:1;" onclick="document.getElementById('weightInput').value=0.25">0.25 kg</button>
+        <button class="btn-outline" style="flex:1;" onclick="document.getElementById('weightInput').value=0.5">0.5 kg</button>
+        <button class="btn-outline" style="flex:1;" onclick="document.getElementById('weightInput').value=1">1 kg</button>
+        <button class="btn-outline" style="flex:1;" onclick="document.getElementById('weightInput').value=2">2 kg</button>
+      </div>
+      <button class="btn-accent" style="width:100%;" onclick="confirmWeightAdd()">Savatga qo‘shish</button>
+    </div>
+  </div>
+
+  <!-- MODAL: RECEIPT / CHEK -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal" style="max-width:400px;">
+      <div class="modal-header">
+        <h3>🧾 Elektron Chek</h3>
+        <button class="icon-btn" onclick="closeModal('receiptModal')">✕</button>
+      </div>
+      <div class="receipt-paper" id="receiptContent"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
+        <button class="btn-primary" onclick="window.print()">🖨️ Chop etish</button>
+        <button class="btn-accent" onclick="copyReceiptText()">📲 Nusxalash / Ulashish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT PRODUCT -->
+  <div class="modal-backdrop" id="productModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="prodModalTitle">+ Yangi mahsulot</h3>
+        <button class="icon-btn" onclick="closeModal('productModal')">✕</button>
+      </div>
+      <form onsubmit="saveProduct(event)">
+        <input type="hidden" id="editProdId" />
+        <div class="form-group">
+          <label>Mahsulot nomi *</label>
+          <input type="text" id="prodName" required placeholder="Masalan: Kungaboqar yog‘i 1L" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Kategoriya</label>
+            <select id="prodCat">
+              <option value="Oziq-ovqat">Oziq-ovqat</option>
+              <option value="Ichimliklar">Ichimliklar</option>
+              <option value="Xo‘jalik mollari">Xo‘jalik mollari</option>
+              <option value="Kiyim-kechak">Kiyim-kechak</option>
+              <option value="Texnika">Texnika</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>O‘lchov birligi</label>
+            <select id="prodUnit">
+              <option value="dona">Dona</option>
+              <option value="kg">Kilogramm (kg)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Shtrix-kod</label>
+            <input type="text" id="prodBarcode" placeholder="478001234099" />
+          </div>
+          <div class="form-group">
+            <label>MXIK kodi (Soliq)</label>
+            <input type="text" id="prodMxik" value="10101001001000000" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Kelish narxi *</label>
+            <input type="number" id="prodCost" required min="0" />
+          </div>
+          <div class="form-group">
+            <label>Sotish narxi *</label>
+            <input type="number" id="prodPrice" required min="0" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Ombor qoldig‘i *</label>
+            <input type="number" step="0.1" id="prodStock" required min="0" />
+          </div>
+          <div class="form-group">
+            <label>Yaroqlilik muddati</label>
+            <input type="date" id="prodExpiry" />
+          </div>
+        </div>
+        <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+          <input type="checkbox" id="prodAslBelgisi" style="width:auto;" checked />
+          <label for="prodAslBelgisi" style="margin:0;">Asl Belgisi (Raqamli markirovka mavjud)</label>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; padding:11px;">Saqlash</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NASIYA PAYMENT -->
+  <div class="modal-backdrop" id="payDebtModal">
+    <div class="modal" style="max-width:380px;">
+      <div class="modal-header">
+        <h3>💵 Nasiya to‘lovini qabul qilish</h3>
+        <button class="icon-btn" onclick="closeModal('payDebtModal')">✕</button>
+      </div>
+      <p id="debtCustomerInfo" style="font-size:0.88rem; margin-bottom:12px;"></p>
+      <div class="form-group">
+        <label>To‘lanayotgan summa:</label>
+        <input type="number" id="debtPayAmount" min="1" />
+      </div>
+      <button class="btn-accent" style="width:100%;" onclick="confirmDebtPayment()">To‘lovni tasdiqlash</button>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD STAFF -->
+  <div class="modal-backdrop" id="staffModal">
+    <div class="modal" style="max-width:380px;">
+      <div class="modal-header">
+        <h3>👤 Yangi sotuvchi qo‘shish</h3>
+        <button class="icon-btn" onclick="closeModal('staffModal')">✕</button>
+      </div>
+      <form onsubmit="saveStaff(event)">
+        <div class="form-group">
+          <label>Sotuvchi F.I.SH *</label>
+          <input type="text" id="staffName" required placeholder="Madina Karimova" />
+        </div>
+        <div class="form-group">
+          <label>Login *</label>
+          <input type="text" id="staffLogin" required placeholder="sotuvchi2" />
+        </div>
+        <div class="form-group">
+          <label>Parol *</label>
+          <input type="text" id="staffPass" required value="123456" />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">Sotuvchini yaratish</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TRIAL EXPIRED LOCK PAYWALL MODAL -->
+  <div class="modal-backdrop" id="lockModal">
+    <div class="modal" style="max-width:430px; text-align:center; border:2px solid var(--danger);">
+      <div style="font-size:2.4rem; margin-bottom:8px;">🔒</div>
+      <h3 style="color:var(--danger); margin-bottom:6px;">30 kunlik sinov muddati tugadi!</h3>
+      <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:14px;">
+        Xavotir olmang: barcha mahsulotlaringiz, savdo tarixi va <b>Nasiya daftari</b> ma'lumotlari xavfsiz saqlangan. Ishni davom ettirish uchun obunani faollashtiring.
+      </p>
+      <div style="display:grid; gap:8px; margin-bottom:12px;">
+        <button class="btn-primary" style="padding:12px;" onclick="activatePlan('Start (79 000 so‘m)')">
+          💳 Click / Payme — Start (79 000 so‘m/oy)
+        </button>
+        <button class="btn-accent" style="padding:12px;" onclick="activatePlan('Biznes (149 000 so‘m)')">
+          🚀 Click / Payme — Biznes (149 000 so‘m/oy)
+        </button>
+      </div>
+      <button class="btn-outline" style="width:100%; font-size:0.8rem;" onclick="resetTrialDemo()">
+        🔄 Demo uchun 30 kunlik sinovni qayta tiklash
+      </button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // --- TRANSLATIONS ---
+    const I18N = {
+      uz: {
+        welcomeTitle: "SavdoPro POS ga xush kelibsiz",
+        welcomeSub: "Qimmat uskunalarsiz smartfon va kompyuterda ishlovchi kassa tizimi",
+        demoTitle: "⚡ 1-klik Demo kirish (Taqdimot va sinov uchun):"
+      },
+      ru: {
+        welcomeTitle: "Добро пожаловать в SavdoPro POS",
+        welcomeSub: "Облачная касса, склад и тетрадь долгов (Насия) без дорогого оборудования",
+        demoTitle: "⚡ Демо-вход в 1 клик (для презентации):"
+      },
+      en: {
+        welcomeTitle: "Welcome to SavdoPro POS",
+        welcomeSub: "Smart cloud POS, inventory & credit ledger for retail stores",
+        demoTitle: "⚡ 1-Click Demo Access (For Pitch & Testing):"
+      },
+      kk: {
+        welcomeTitle: "SavdoPro POS жүйесіне қош келдіңіз",
+        welcomeSub: "Қымбат құрылғысыз смартфонда жұмыс істейтін касса және қойма жүйесі",
+        demoTitle: "⚡ 1-басу арқылы Демо кіру:"
+      },
+      ky: {
+        welcomeTitle: "SavdoPro POS тутумуна кош келиңиз",
+        welcomeSub: "Кымбат жабдыксыз смартфондо иштеген касса жана кампа тутуму",
+        demoTitle: "⚡ 1-басуу менен Демо кирүү:"
+      }
+    };
+
+    // --- DEFAULT STATE ---
+    const DEFAULT_DATA = {
+      storeName: "Baraka Savdo Markazi",
+      region: "Farg‘ona, Oltiariq",
+      currency: "so‘m",
+      trialDaysLeft: 29,
+      isLocked: false,
+      activePlan: "30 kunlik bepul sinov",
+      user: null,
+      products: [
+        { id: 1, name: "Sut Musaffo 1L", cat: "Ichimliklar", unit: "dona", barcode: "478001234001", mxik: "00401001001000000", cost: 9500, price: 12000, stock: 24, expiry: "2026-12-25", asl: true },
+        { id: 2, name: "Issiq Patir Non", cat: "Oziq-ovqat", unit: "dona", barcode: "478001234002", mxik: "10711001002000000", cost: 3500, price: 5000, stock: 40, expiry: "2026-12-16", asl: false },
+        { id: 3, name: "Shakar (Oq)", cat: "Oziq-ovqat", unit: "kg", barcode: "478001234003", mxik: "10811001001000000", cost: 12500, price: 14500, stock: 55.5, expiry: "2027-06-01", asl: false },
+        { id: 4, name: "Shampun Clear 400ml", cat: "Xo‘jalik mollari", unit: "dona", barcode: "478001234004", mxik: "20420001003000000", cost: 32000, price: 41000, stock: 8, expiry: "2028-01-15", asl: true },
+        { id: 5, name: "Alanga Guruch", cat: "Oziq-ovqat", unit: "kg", barcode: "478001234005", mxik: "10612001001000000", cost: 16000, price: 19500, stock: 32, expiry: "2027-09-10", asl: false },
+        { id: 6, name: "Duracell Batareyka AA", cat: "Texnika", unit: "dona", barcode: "478001234006", mxik: "27201001001000000", cost: 8000, price: 12000, stock: 4, expiry: "2029-12-01", asl: true },
+        { id: 7, name: "Bolalar futbolkasi (2-5 yosh)", cat: "Kiyim-kechak", unit: "dona", barcode: "478001234007", mxik: "14143001001000000", cost: 28000, price: 42000, stock: 15, expiry: "", asl: true },
+        { id: 8, name: "Coca-Cola 1.5L", cat: "Ichimliklar", unit: "dona", barcode: "478001234008", mxik: "11071001002000000", cost: 10500, price: 13000, stock: 3, expiry: "2027-03-20", asl: true }
+      ],
+      nasiya: [
+        { id: 101, name: "Jamshid Xolmatov", phone: "+998 90 555 12 34", items: "Shakar 5kg, Sut 2L", dueDate: "2026-12-20", amount: 96500 },
+        { id: 102, name: "Gulnora Rahimova", phone: "+998 91 321 98 76", items: "Bolalar futbolkasi (2 dona)", dueDate: "2026-12-18", amount: 84000 }
+      ],
+      sales: [
+        { id: "CHK-1001", time: "10:15", seller: "Madina (Sotuvchi)", method: "Naqd", itemsCount: 3, total: 31000, profit: 7500, details: "Sut Musaffo 1L x2, Issiq Patir Non x1" },
+        { id: "CHK-1002", time: "11:05", seller: "Alisher Karimov", method: "QR/NFC", itemsCount: 1, total: 41000, profit: 9000, details: "Shampun Clear 400ml x1" }
+      ],
+      staff: [
+        { id: 1, name: "Madina Karimova", login: "sotuvchi1", pass: "123456", active: true }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem("savdopro_v13")) || JSON.parse(JSON.stringify(DEFAULT_DATA));
+    let cart = [];
+    let selectedCategory = "Barchasi";
+    let selectedPayMethod = "Naqd";
+    let pendingWeightProduct = null;
+    let activeDebtId = null;
+    let cameraStream = null;
+    let fontSize = 15;
+
+    function saveState() {
+      localStorage.setItem("savdopro_v13", JSON.stringify(state));
+    }
+
+    function fmt(num) {
+      return Number(num || 0).toLocaleString("ru-RU") + " " + state.currency;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    // --- THEME, FONT & LANG ---
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      document.getElementById("themeBtn").textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
+    }
+
+    function changeFont(delta) {
+      fontSize = Math.min(20, Math.max(13, fontSize + delta));
+      document.documentElement.style.setProperty("--font-base", fontSize + "px");
+      showToast("Shrift o‘lchami: " + fontSize + "px");
+    }
+
+    function changeLang(lang) {
+      const dict = I18N[lang] || I18N.uz;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      showToast("Til o‘zgartirildi: " + lang.toUpperCase());
+    }
+
+    // --- AUTH ---
+    function switchAuthTab(tab) {
+      document.getElementById("tabRegister").classList.toggle("active", tab === "register");
+      document.getElementById("tabLogin").classList.toggle("active", tab === "login");
+      document.getElementById("registerForm").classList.toggle("hidden", tab !== "register");
+      document.getElementById("loginForm").classList.toggle("hidden", tab !== "login");
+    }
+
+    function loginDemo(role) {
+      state.user = role === "owner"
+        ? { name: "Alisher Karimov", role: "owner" }
+        : { name: "Madina Karimova", role: "seller" };
+      saveState();
+      enterApp();
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const code = document.getElementById("regVerifyCode").value.trim();
+      if (code.length !== 6) {
+        showToast("6 xonali kodni kiriting!");
+        return;
+      }
+      state.storeName = document.getElementById("regStoreName").value.trim();
+      state.region = document.getElementById("regRegion").value.trim();
+      const curr = document.getElementById("regCurrency").value;
+      state.currency = curr === "UZS" ? "so‘m" : curr;
+      state.trialDaysLeft = 30;
+      state.isLocked = false;
+      state.user = {
+        name: document.getElementById("regOwnerName").value.trim(),
+        role: "owner"
+      };
+      saveState();
+      showToast("Tabriklaymiz! 30 kunlik sinov muddati faollashdi.");
+      enterApp();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value.trim();
+      if (u === "owner" && p === "123456") {
+        loginDemo("owner");
+        return;
+      }
+      const found = state.staff.find(s => s.login === u && s.pass === p);
+      if (found) {
+        if (!found.active) {
+          showToast("Bu sotuvchi akkaunti bloklangan!");
+          return;
+        }
+        state.user = { name: found.name, role: "seller" };
+        saveState();
+        enterApp();
+      } else {
+        showToast("Login yoki parol noto‘g‘ri! (Demo tugmasidan foydalaning)");
+      }
+    }
+
+    function logout() {
+      state.user = null;
+      saveState();
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("logoutBtn").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+    }
+
+    function enterApp() {
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      document.getElementById("logoutBtn").classList.remove("hidden");
+
+      const isOwner = state.user.role === "owner";
+      document.getElementById("storeSubtitle").textContent = state.storeName;
+      document.getElementById("activeUserLabel").textContent = state.user.name;
+      document.getElementById("activeRegionLabel").textContent = "• " + state.region;
+      document.getElementById("roleBadge").textContent = isOwner ? "👔 Do‘kon egasi" : "🛒 Sotuvchi";
+      document.getElementById("roleBadge").className = isOwner ? "badge badge-primary" : "badge badge-accent";
+
+      document.querySelectorAll(".owner-only").forEach(el => {
+        el.classList.toggle("hidden", !isOwner);
+      });
+
+      updateTrialUI();
+      switchSection("pos");
+      renderCategories();
+      renderCatalog();
+      renderCart();
+      renderInventory();
+      renderNasiya();
+      renderReports();
+      renderStaff();
+
+      if (state.isLocked) {
+        document.getElementById("lockModal").classList.add("open");
+      }
+    }
+
+    function updateTrialUI() {
+      const badge = document.getElementById("trialBadge");
+      if (state.isLocked) {
+        badge.textContent = "🔒 Sinov muddati tugagan";
+        badge.className = "badge badge-danger";
+      } else if (state.activePlan !== "30 kunlik bepul sinov") {
+        badge.textContent = "✅ Tarif: " + state.activePlan;
+        badge.className = "badge badge-accent";
+      } else {
+        badge.textContent = `🎁 Sinov muddati: ${state.trialDaysLeft} kun qoldi`;
+        badge.className = "badge badge-accent";
+      }
+    }
+
+    function switchSection(sec) {
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.sec === sec));
+      ["pos", "inventory", "nasiya", "reports", "staff", "subscription"].forEach(s => {
+        document.getElementById("sec-" + s).classList.toggle("hidden", s !== sec);
+      });
+      if (sec === "inventory") renderInventory();
+      if (sec === "nasiya") renderNasiya();
+      if (sec === "reports") renderReports();
+      if (sec === "staff") renderStaff();
+    }
+
+    // --- POS & CATALOG ---
+    function renderCategories() {
+      const cats = ["Barchasi", ...new Set(state.products.map(p => p.cat))];
+      const box = document.getElementById("categoryPills");
+      box.innerHTML = cats.map(c => `
+        <button class="cat-pill ${c === selectedCategory ? 'active' : ''}" onclick="selectCategory('${c}')">${c}</button>
+      `).join("");
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategories();
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const q = document.getElementById("posSearch").value.toLowerCase().trim();
+      const filtered = state.products.filter(p => {
+        const matchCat = selectedCategory === "Barchasi" || p.cat === selectedCategory;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || (p.barcode && p.barcode.includes(q));
+        return matchCat && matchQ;
+      });
+
+      const grid = document.getElementById("productGrid");
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">Mahsulot topilmadi</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => `
+        <div class="product-card ${p.stock <= 0 ? 'out' : ''}" onclick="handleProductClick(${p.id})">
+          <div>
+            <div style="display:flex; justify-content:space-between; gap:4px; margin-bottom:4px;">
+              <span class="badge ${p.unit === 'kg' ? 'badge-warning' : 'badge-primary'}">${p.unit}</span>
+              ${p.asl ? '<span class="badge badge-accent" title="Asl Belgisi">AB</span>' : ''}
+            </div>
+            <div class="prod-name">${p.name}</div>
+          </div>
+          <div>
+            <div class="prod-price">${fmt(p.price)}</div>
+            <div class="prod-meta">
+              <span>Qoldiq: <b>${p.stock}</b></span>
+              <span>${p.barcode ? p.barcode.slice(-4) : ''}</span>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function handleProductClick(id) {
+      const prod = state.products.find(p => p.id === id);
+      if (!prod || prod.stock <= 0) return;
+
+      if (prod.unit === "kg") {
+        pendingWeightProduct = prod;
+        document.getElementById("weightProdTitle").textContent = `⚖️ ${prod.name} (${fmt(prod.price)} / kg)`;
+        document.getElementById("weightInput").value = 1;
+        document.getElementById("weightModal").classList.add("open");
+      } else {
+        addToCart(prod, 1);
+      }
+    }
+
+    function confirmWeightAdd() {
+      const w = parseFloat(document.getElementById("weightInput").value);
+      if (!w || w <= 0) {
+        showToast("To‘g‘ri vazn kiriting!");
+        return;
+      }
+      if (w > pendingWeightProduct.stock) {
+        showToast("Omborda buncha qoldiq yo‘q!");
+        return;
+      }
+      addToCart(pendingWeightProduct, w);
+      closeModal("weightModal");
+    }
+
+    function addToCart(prod, qty) {
+      const existing = cart.find(c => c.id === prod.id);
+      if (existing) {
+        if (existing.qty + qty > prod.stock) {
+          showToast("Ombordagi maksimal qoldiqqa yetdi!");
+          return;
+        }
+        existing.qty = Math.round((existing.qty + qty) * 100) / 100;
+      } else {
+        cart.push({
+          id: prod.id,
+          name: prod.name,
+          unit: prod.unit,
+          price: prod.price,
+          cost: prod.cost,
+          mxik: prod.mxik,
+          asl: prod.asl,
+          qty: qty
+        });
+      }
+      renderCart();
+      showToast(`+ ${prod.name} savatga qo‘shildi`);
+    }
+
+    function updateQty(id, delta) {
+      const item = cart.find(c => c.id === id);
+      const prod = state.products.find(p => p.id === id);
+      if (!item) return;
+      const step = item.unit === "kg" ? 0.5 : 1;
+      const next = Math.round((item.qty + delta * step) * 100) / 100;
+      if (next <= 0) {
+        cart = cart.filter(c => c.id !== id);
+      } else if (next <= prod.stock) {
+        item.qty = next;
+      } else {
+        showToast("Omborda yetarli qoldiq yo‘q!");
+      }
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      renderCart();
+    }
+
+    function renderCart() {
+      const box = document.getElementById("cartItems");
+      document.getElementById("cartCount").textContent = cart.length;
+
+      if (!cart.length) {
+        box.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:28px 10px; font-size:0.88rem;">
+          Savat bo‘sh. Chap tomondan tovar tanlang yoki shtrix-kod skanerlang.
+        </div>`;
+        updateCartTotals();
+        return;
+      }
+
+      box.innerHTML = cart.map(c => `
+        <div class="cart-item">
+          <div style="flex:1;">
+            <div style="font-weight:700; font-size:0.9rem;">${c.name}</div>
+            <div style="font-size:0.78rem; color:var(--text-muted);">
+              ${fmt(c.price)} × ${c.qty} ${c.unit} = <b style="color:var(--text);">${fmt(Math.round(c.price * c.qty))}</b>
+            </div>
+          </div>
+          <div class="qty-box">
+            <button class="qty-btn" onclick="updateQty(${c.id}, -1)">-</button>
+            <span style="min-width:34px; text-align:center; font-weight:700; font-size:0.85rem;">${c.qty}</span>
+            <button class="qty-btn" onclick="updateQty(${c.id}, 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+
+      updateCartTotals();
+    }
+
+    function selectPayMethod(method) {
+      selectedPayMethod = method;
+      document.querySelectorAll(".pay-btn").forEach(b => b.classList.toggle("active", b.dataset.pay === method));
+      document.getElementById("cashCalcBox").classList.toggle("hidden", method !== "Naqd");
+      document.getElementById("nasiyaFormBox").classList.toggle("hidden", method !== "Nasiya");
+      if (method === "Nasiya") {
+        const d = new Date();
+        d.setDate(d.getDate() + 7);
+        document.getElementById("nasiyaDueDate").value = d.toISOString().split("T")[0];
+      }
+    }
+
+    function getCartTotal() {
+      return Math.round(cart.reduce((sum, c) => sum + c.price * c.qty, 0));
+    }
+
+    function updateCartTotals() {
+      const total = getCartTotal();
+      document.getElementById("cartTotalText").textContent = fmt(total);
+      const given = parseFloat(document.getElementById("cashGiven").value) || 0;
+      const change = given > total ? given - total : 0;
+      document.getElementById("cashChange").textContent = fmt(change);
+    }
+
+    function completeSale() {
+      if (!cart.length) {
+        showToast("Savat bo‘sh!");
+        return;
+      }
+      const total = getCartTotal();
+      let custName = "";
+
+      if (selectedPayMethod === "Nasiya") {
+        custName = document.getElementById("nasiyaCustName").value.trim();
+        const custPhone = document.getElementById("nasiyaCustPhone").value.trim();
+        const dueDate = document.getElementById("nasiyaDueDate").value;
+        if (!custName || !custPhone) {
+          showToast("Nasiya uchun mijoz ismi va telefonini kiriting!");
+          return;
+        }
+        state.nasiya.unshift({
+          id: Date.now(),
+          name: custName,
+          phone: custPhone,
+          items: cart.map(c => `${c.name} (${c.qty} ${c.unit})`).join(", "),
+          dueDate: dueDate || "2026-12-25",
+          amount: total
+        });
+      }
+
+      // Deduct stock & compute profit
+      let profit = 0;
+      cart.forEach(c => {
+        const p = state.products.find(x => x.id === c.id);
+        if (p) {
+          p.stock = Math.max(0, Math.round((p.stock - c.qty) * 100) / 100);
+        }
+        profit += (c.price - c.cost) * c.qty;
+      });
+
+      const now = new Date();
+      const timeStr = now.toTimeString().slice(0, 5);
+      const receiptId = "CHK-" + Math.floor(1000 + Math.random() * 9000);
+
+      const saleRecord = {
+        id: receiptId,
+        time: timeStr,
+        seller: state.user.name,
+        method: selectedPayMethod,
+        itemsCount: cart.length,
+        total: total,
+        profit: Math.round(profit),
+        details: cart.map(c => `${c.name} x${c.qty}`).join(", ")
+      };
+      state.sales.unshift(saleRecord);
+
+      renderReceiptModal(saleRecord, [...cart], custName);
+
+      cart = [];
+      document.getElementById("cashGiven").value = "";
+      document.getElementById("nasiyaCustName").value = "";
+      document.getElementById("nasiyaCustPhone").value = "";
+      saveState();
+      renderCart();
+      renderCatalog();
+    }
+
+    function renderReceiptModal(sale, items, custName) {
+      const lines = items.map(i => `
+        <div style="margin-bottom:6px;">
+          <div><b>${i.name}</b> ${i.asl ? '[Asl Belgisi]' : ''}</div>
+          <div style="font-size:0.72rem; color:#4b5563;">MXIK: ${i.mxik || '10101001001000000'}</div>
+          <div style="display:flex; justify-content:space-between;">
+            <span>${i.qty} ${i.unit} x ${Number(i.price).toLocaleString("ru-RU")}</span>
+            <b>${Number(Math.round(i.qty * i.price)).toLocaleString("ru-RU")}</b>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("receiptContent").innerHTML = `
+        <div style="text-align:center;">
+          <strong style="font-size:1rem;">${state.storeName}</strong><br/>
+          <span>${state.region}</span><br/>
+          <span>Chek: ${sale.id} | Vaqt: ${sale.time}</span><br/>
+          <span>Kassir: ${sale.seller}</span>
+        </div>
+        <hr/>
+        ${lines}
+        <hr/>
+        <div style="display:flex; justify-content:space-between; font-size:0.95rem;">
+          <b>JAMI:</b>
+          <b>${fmt(sale.total)}</b>
+        </div>
+        <div>To‘lov turi: <b>${sale.method}</b></div>
+        ${custName ? `<div>Qarzdor mijoz: <b>${custName}</b></div>` : ''}
+        <hr/>
+        <div style="text-align:center; font-size:0.75rem;">
+          SavdoPro POS tizimi orqali shakllantirildi<br/>Xaridingiz uchun rahmat!
+        </div>
+      `;
+      document.getElementById("receiptModal").classList.add("open");
+    }
+
+    function copyReceiptText() {
+      const txt = document.getElementById("receiptContent").innerText;
+      navigator.clipboard?.writeText(txt);
+      showToast("Chek matni nusxalandi!");
+    }
+
+    // --- SCANNER ---
+    async function openScanner() {
+      document.getElementById("scannerModal").classList.add("open");
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        const video = document.getElementById("scannerVideo");
+        video.srcObject = cameraStream;
+      } catch (err) {
+        document.getElementById("scannerHint").textContent =
+          "Kamera ruxsati berilmadi yoki mavjud emas. Pastdagi test shtrix-kodlardan foydalaning:";
+      }
+    }
+
+    function closeScanner() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      closeModal("scannerModal");
+    }
+
+    function simulateScan(code) {
+      const prod = state.products.find(p => p.barcode === code);
+      closeScanner();
+      if (prod) {
+        handleProductClick(prod.id);
+      } else {
+        showToast("Shtrix-kod topilmadi: " + code);
+      }
+    }
+
+    // --- INVENTORY ---
+    function renderInventory() {
+      const q = (document.getElementById("invSearch")?.value || "").toLowerCase().trim();
+      const totalStockVal = state.products.reduce((s, p) => s + p.price * p.stock, 0);
+      const lowStockCount = state.products.filter(p => p.stock <= 5).length;
+
+      document.getElementById("inventoryStats").innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">Jami tovar turlari</div>
+          <div class="stat-val">${state.products.length} xil</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Ombordagi tovar qiymati</div>
+          <div class="stat-val" style="color:var(--accent);">${fmt(Math.round(totalStockVal))}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Kam qolgan tovarlar (≤5)</div>
+          <div class="stat-val" style="color:${lowStockCount ? 'var(--danger)' : 'var(--accent)'};">${lowStockCount} ta</div>
+        </div>
+      `;
+
+      const isOwner = state.user?.role === "owner";
+      const rows = state.products
+        .filter(p => !q || p.name.toLowerCase().includes(q) || (p.barcode && p.barcode.includes(q)))
+        .map(p => `
+          <tr>
+            <td>
+              <b>${p.name}</b>
+              ${p.asl ? '<span class="badge badge-accent" style="margin-left:4px;">Asl Belgisi</span>' : ''}
+            </td>
+            <td style="font-size:0.78rem;">${p.barcode || '-'}<br/><span style="color:var(--text-muted);">MXIK: ${p.mxik || '-'}</span></td>
+            <td>${p.cat}</td>
+            <td class="${isOwner ? '' : 'hidden'}">${fmt(p.cost)}</td>
+            <td><b>${fmt(p.price)}</b></td>
+            <td>
+              <span class="badge ${p.stock <= 5 ? 'badge-danger' : 'badge-primary'}">${p.stock} ${p.unit}</span>
+            </td>
+            <td style="font-size:0.8rem;">${p.expiry || '—'}</td>
+            <td class="${isOwner ? '' : 'hidden'}">
+              <button class="btn-outline" style="padding:4px 8px; font-size:0.78rem;" onclick="openProductModal(${p.id})">✏️</button>
+              <button class="btn-danger" style="padding:4px 8px; font-size:0.78rem;" onclick="deleteProduct(${p.id})">🗑️</button>
+            </td>
+          </tr>
+        `).join("");
+
+      document.getElementById("inventoryTableBody").innerHTML = rows;
+    }
+
+    function openProductModal(id = null) {
+      document.getElementById("editProdId").value = id || "";
+      document.getElementById("prodModalTitle").textContent = id ? "✏️ Mahsulotni tahrirlash" : "+ Yangi mahsulot";
+      if (id) {
+        const p = state.products.find(x => x.id === id);
+        document.getElementById("prodName").value = p.name;
+        document.getElementById("prodCat").value = p.cat;
+        document.getElementById("prodUnit").value = p.unit;
+        document.getElementById("prodBarcode").value = p.barcode;
+        document.getElementById("prodMxik").value = p.mxik;
+        document.getElementById("prodCost").value = p.cost;
+        document.getElementById("prodPrice").value = p.price;
+        document.getElementById("prodStock").value = p.stock;
+        document.getElementById("prodExpiry").value = p.expiry;
+        document.getElementById("prodAslBelgisi").checked = !!p.asl;
+      } else {
+        document.getElementById("prodName").value = "";
+        document.getElementById("prodBarcode").value = "478001234" + Math.floor(100 + Math.random() * 899);
+        document.getElementById("prodCost").value = "";
+        document.getElementById("prodPrice").value = "";
+        document.getElementById("prodStock").value = "10";
+        document.getElementById("prodExpiry").value = "";
+        document.getElementById("prodAslBelgisi").checked = true;
+      }
+      document.getElementById("productModal").classList.add("open");
+    }
+
+    function saveProduct(e) {
+      e.preventDefault();
+      const id = document.getElementById("editProdId").value;
+      const item = {
+        id: id ? Number(id) : Date.now(),
+        name: document.getElementById("prodName").value.trim(),
+        cat: document.getElementById("prodCat").value,
+        unit: document.getElementById("prodUnit").value,
+        barcode: document.getElementById("prodBarcode").value.trim(),
+        mxik: document.getElementById("prodMxik").value.trim(),
+        cost: Number(document.getElementById("prodCost").value),
+        price: Number(document.getElementById("prodPrice").value),
+        stock: Number(document.getElementById("prodStock").value),
+        expiry: document.getElementById("prodExpiry").value,
+        asl: document.getElementById("prodAslBelgisi").checked
+      };
+
+      if (id) {
+        const idx = state.products.findIndex(x => x.id === Number(id));
+        state.products[idx] = item;
+      } else {
+        state.products.unshift(item);
+      }
+      saveState();
+      closeModal("productModal");
+      renderCategories();
+      renderCatalog();
+      renderInventory();
+      showToast("Mahsulot saqlandi!");
+    }
+
+    function deleteProduct(id) {
+      state.products = state.products.filter(p => p.id !== id);
+      saveState();
+      renderCatalog();
+      renderInventory();
+      showToast("Mahsulot o‘chirildi");
+    }
+
+    // --- NASIYA DAFTARI ---
+    function renderNasiya() {
+      const q = (document.getElementById("nasiyaSearch")?.value || "").toLowerCase().trim();
+      const totalDebt = state.nasiya.reduce((s, n) => s + n.amount, 0);
+
+      document.getElementById("nasiyaStats").innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">Jami nasiya qarzdorlik</div>
+          <div class="stat-val" style="color:var(--warning);">${fmt(totalDebt)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Faol qarzdor mijozlar</div>
+          <div class="stat-val">${state.nasiya.length} kishi</div>
+        </div>
+      `;
+
+      const filtered = state.nasiya.filter(n => !q || n.name.toLowerCase().includes(q) || n.phone.includes(q));
+      const tbody = document.getElementById("nasiyaTableBody");
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px; color:var(--text-muted);">Hozircha qarzdor mijozlar yo‘q 🎉</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(n => `
+        <tr>
+          <td><b>${n.name}</b></td>
+          <td>${n.phone}</td>
+          <td style="font-size:0.82rem; color:var(--text-muted);">${n.items}</td>
+          <td><span class="badge badge-warning">${n.dueDate}</span></td>
+          <td><b style="color:var(--danger);">${fmt(n.amount)}</b></td>
+          <td>
+            <button class="btn-accent" style="padding:5px 10px; font-size:0.78rem;" onclick="openPayDebtModal(${n.id})">💵 To‘lov</button>
+            <button class="btn-outline" style="padding:5px 9px; font-size:0.78rem;" onclick="sendDebtReminder(${n.id})">📩 Eslatma</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function openPayDebtModal(id) {
+      activeDebtId = id;
+      const item = state.nasiya.find(n => n.id === id);
+      document.getElementById("debtCustomerInfo").innerHTML = `Mijoz: <b>${item.name}</b><br/>Joriy qarz: <b style="color:var(--danger);">${fmt(item.amount)}</b>`;
+      document.getElementById("debtPayAmount").value = item.amount;
+      document.getElementById("payDebtModal").classList.add("open");
+    }
+
+    function confirmDebtPayment() {
+      const val = Number(document.getElementById("debtPayAmount").value);
+      const item = state.nasiya.find(n => n.id === activeDebtId);
+      if (!val || val <= 0 || val > item.amount) {
+        showToast("To‘g‘ri summa kiriting!");
+        return;
+      }
+      item.amount -= val;
+      if (item.amount <= 0) {
+        state.nasiya = state.nasiya.filter(n => n.id !== activeDebtId);
+      }
+      state.sales.unshift({
+        id: "QARZ-" + Math.floor(100 + Math.random() * 900),
+        time: new Date().toTimeString().slice(0, 5),
+        seller: state.user.name,
+        method: "Nasiya to‘lovi",
+        itemsCount: 1,
+        total: val,
+        profit: 0,
+        details: `${item.name} qarz to‘lovi`
+      });
+      saveState();
+      closeModal("payDebtModal");
+      renderNasiya();
+      showToast("Nasiya to‘lovi qabul qilindi!");
+    }
+
+    function sendDebtReminder(id) {
+      const item = state.nasiya.find(n => n.id === id);
+      const msg = `Assalomu alaykum, ${item.name}! "${state.storeName}" do‘konidan ${fmt(item.amount)} miqdoridagi nasiya qarzingizni (${item.dueDate} gacha) eslatib o‘tamiz.`;
+      navigator.clipboard?.writeText(msg);
+      showToast("Eslatma matni nusxalandi! Telegram/SMS ga yuboring.");
+    }
+
+    // --- REPORTS ---
+    function renderReports() {
+      const totalRev = state.sales.reduce((s, x) => s + x.total, 0);
+      const totalProfit = state.sales.reduce((s, x) => s + (x.profit || 0), 0);
+
+      document.getElementById("reportStats").innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">Jami savdo tushumi</div>
+          <div class="stat-val" style="color:var(--primary);">${fmt(totalRev)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Taxminiy sof foyda</div>
+          <div class="stat-val" style="color:var(--accent);">${fmt(totalProfit)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Cheklar soni</div>
+          <div class="stat-val">${state.sales.length} ta</div>
+        </div>
+      `;
+
+      document.getElementById("salesHistoryBody").innerHTML = state.sales.map((s, idx) => `
+        <tr>
+          <td><b>${s.id}</b></td>
+          <td>${s.time}</td>
+          <td>${s.seller}</td>
+          <td><span class="badge badge-primary">${s.method}</span></td>
+          <td>${s.itemsCount}</td>
+          <td><b>${fmt(s.total)}</b></td>
+          <td><button class="btn-outline" style="padding:4px 8px; font-size:0.78rem;" onclick="viewHistoryReceipt(${idx})">Ko‘rish</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function viewHistoryReceipt(idx) {
+      const s = state.sales[idx];
+      document.getElementById("receiptContent").innerHTML = `
+        <div style="text-align:center;">
+          <strong>${state.storeName}</strong><br/>
+          <span>Chek: ${s.id} | Vaqt: ${s.time}</span><br/>
+          <span>Kassir: ${s.seller}</span>
+        </div>
+        <hr/>
+        <div>${s.details}</div>
+        <hr/>
+        <div style="display:flex; justify-content:space-between;"><b>JAMI:</b><b>${fmt(s.total)}</b></div>
+        <div>To‘lov: ${s.method}</div>
+      `;
+      document.getElementById("receiptModal").classList.add("open");
+    }
+
+    function closeZReport() {
+      const totalRev = state.sales.reduce((s, x) => s + x.total, 0);
+      showToast(`Z-Hisobot yopildi! Jami smena tushumi: ${fmt(totalRev)}`);
+    }
+
+    // --- STAFF ---
+    function renderStaff() {
+      document.getElementById("staffTableBody").innerHTML = state.staff.map(st => `
+        <tr>
+          <td><b>${st.name}</b></td>
+          <td><code>${st.login}</code></td>
+          <td><code>${st.pass}</code></td>
+          <td><span class="badge ${st.active ? 'badge-accent' : 'badge-danger'}">${st.active ? 'Faol' : 'Bloklangan'}</span></td>
+          <td>
+            <button class="btn-outline" style="padding:4px 9px; font-size:0.78rem;" onclick="toggleStaff(${st.id})">
+              ${st.active ? 'Bloklash' : 'Faollashtirish'}
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function openStaffModal() {
+      document.getElementById("staffName").value = "";
+      document.getElementById("staffLogin").value = "sotuvchi" + (state.staff.length + 1);
+      document.getElementById("staffPass").value = Math.floor(100000 + Math.random() * 899999);
+      document.getElementById("staffModal").classList.add("open");
+    }
+
+    function saveStaff(e) {
+      e.preventDefault();
+      state.staff.push({
+        id: Date.now(),
+        name: document.getElementById("staffName").value.trim(),
+        login: document.getElementById("staffLogin").value.trim(),
+        pass: document.getElementById("staffPass").value.trim(),
+        active: true
+      });
+      saveState();
+      closeModal("staffModal");
+      renderStaff();
+      showToast("Yangi sotuvchi qo‘shildi!");
+    }
+
+    function toggleStaff(id) {
+      const st = state.staff.find(x => x.id === id);
+      if (st) st.active = !st.active;
+      saveState();
+      renderStaff();
+    }
+
+    // --- SUBSCRIPTION & LOCK ---
+    function simulateTrialExpire() {
+      state.isLocked = true;
+      state.trialDaysLeft = 0;
+      saveState();
+      updateTrialUI();
+      document.getElementById("lockModal").classList.add("open");
+    }
+
+    function activatePlan(planName) {
+      state.isLocked = false;
+      state.activePlan = planName;
+      saveState();
+      updateTrialUI();
+      closeModal("lockModal");
+      showToast("✅ Obuna muvaffaqiyatli faollashtirildi: " + planName);
+    }
+
+    function resetTrialDemo() {
+      state.isLocked = false;
+      state.trialDaysLeft = 30;
+      state.activePlan = "30 kunlik bepul sinov";
+      saveState();
+      updateTrialUI();
+      closeModal("lockModal");
+      showToast("30 kunlik sinov muddati qayta tiklandi!");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    // Auto-restore session if previously logged in
+    if (state.user) {
+      enterApp();
+    }
+  </script>
+</body>
+</html>
